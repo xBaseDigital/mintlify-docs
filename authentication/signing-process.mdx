@@ -1,0 +1,95 @@
+---
+title: "Signing process"
+description: "Step-by-step guide to signing API requests with ECDSA"
+---
+
+## Overview
+
+Every API request to Relm must be signed with your private key. The signing process creates a unique, verifiable signature for each request.
+
+## Step 1: Build the canonical string
+
+Construct a canonical string from the request components, separated by newline characters (`\n`):
+
+```
+METHOD\nPATH\nTIMESTAMP[\nBODY_HASH[\nCONTENT_TYPE]]
+```
+
+### For GET / DELETE requests
+
+Only include the method, path, and timestamp:
+
+```
+GET\n/v1/currencies\n1638360000
+```
+
+### For POST / PUT / PATCH requests
+
+Include the body hash and content type:
+
+```
+POST\n/v1/customers\n1638360000\nsha256_hash_of_body\napplication/json
+```
+
+### Component reference
+
+| Component | Description | Required |
+|---|---|---|
+| `METHOD` | HTTP method (uppercase) | Always |
+| `PATH` | Request path including query string | Always |
+| `TIMESTAMP` | Unix timestamp in seconds | Always |
+| `BODY_HASH` | SHA-256 hex hash of the request body | POST/PUT/PATCH only |
+| `CONTENT_TYPE` | Content-Type header value | When body is present |
+
+## Step 2: Sign the canonical string
+
+1. **Hash** the canonical string with SHA-256
+2. **Sign** the hash using your private key (secp256k1 ECDSA)
+3. **Encode** the signature as base64
+
+```
+canonical string → SHA-256 hash → ECDSA sign → base64 encode
+```
+
+## Step 3: Build the Authorization header
+
+Combine the key ID, signature, and timestamp:
+
+```
+Authorization: Signature {keyId}:{base64_signature}:{timestamp}
+```
+
+## Example walkthrough
+
+For a `GET /v1/currencies` request at timestamp `1638360000`:
+
+<Steps>
+  <Step title="Build canonical string">
+    ```
+    GET\n/v1/currencies\n1638360000
+    ```
+  </Step>
+  <Step title="Hash with SHA-256">
+    ```
+    SHA-256("GET\n/v1/currencies\n1638360000") → "a1b2c3..."
+    ```
+  </Step>
+  <Step title="Sign with private key">
+    ```
+    ECDSA_sign("a1b2c3...", private_key) → DER signature bytes
+    ```
+  </Step>
+  <Step title="Encode and build header">
+    ```
+    Authorization: Signature myKeyId:MEUCIQDx...==:1638360000
+    ```
+  </Step>
+</Steps>
+
+## Timestamp validation
+
+The server validates that the request timestamp is within **5 minutes** (300 seconds) of the server time. Ensure your system clock is synchronized.
+
+<Warning>
+  Requests with timestamps older than 5 minutes are rejected to prevent replay attacks.
+</Warning>

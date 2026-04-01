@@ -1,0 +1,23 @@
+---
+title: "Get statements"
+api: "GET /accounts/{account_id}/statements"
+description: "Retrieve monthly account statements as PDF"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField query="month" type="string" required>
+  Month for the statement in `YYYY-MM` format (e.g., `2024-01`).
+</ParamField>
+
+The response is a PDF binary file.
+
+<RequestExample>
+```bash cURL
+curl "https://api.relm.co/v1/accounts/acc_xyz789/statements?month=2024-01" \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  --output statement.pdf
+```
+</RequestExample>

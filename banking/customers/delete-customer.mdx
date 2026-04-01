@@ -1,0 +1,25 @@
+---
+title: "Delete customer"
+api: "DELETE /customers/{customer_id}"
+description: "Permanently delete a customer"
+---
+
+<Warning>
+  This action is irreversible. All associated data will be permanently removed.
+</Warning>
+
+<ParamField path="customer_id" type="string" required>
+  The unique identifier of the customer.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.relm.co/v1/customers/cust_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 204
+```
+</ResponseExample>

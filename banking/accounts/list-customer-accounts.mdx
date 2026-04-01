@@ -1,0 +1,41 @@
+---
+title: "List customer accounts"
+api: "GET /customers/{customer_id}/accounts"
+description: "Retrieve all accounts for a specific customer"
+---
+
+<ParamField path="customer_id" type="string" required>
+  The unique identifier of the customer.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl https://api.relm.co/v1/customers/cust_abc123/accounts \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+[
+  {
+    "id": "acc_xyz789",
+    "customer_id": "cust_abc123",
+    "type": "PERSONAL",
+    "currency": "GBP",
+    "name": "Main Account",
+    "status": "ACTIVE",
+    "balance": 15000.50
+  },
+  {
+    "id": "acc_eur001",
+    "customer_id": "cust_abc123",
+    "type": "PERSONAL",
+    "currency": "EUR",
+    "name": "Euro Account",
+    "status": "ACTIVE",
+    "balance": 5000.00
+  }
+]
+```
+</ResponseExample>

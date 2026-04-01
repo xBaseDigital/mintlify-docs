@@ -1,68 +1,137 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Relm Developer Portal",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#6366F1",
+    "light": "#818CF8",
+    "dark": "#4F46E5"
   },
   "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
               "index",
-              "quickstart",
-              "development"
+              "getting-started"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Authentication",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "authentication/index",
+              "authentication/create-api-key",
+              "authentication/signing-process",
+              "authentication/examples",
+              "authentication/security",
+              "authentication/troubleshooting"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Partner SDK",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "partner-sdk/index"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Banking API",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Overview",
             "pages": [
-              "api-reference/introduction"
+              "banking/index"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Customers",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "banking/customers/create-customer",
+              "banking/customers/list-customers",
+              "banking/customers/get-customer",
+              "banking/customers/update-customer",
+              "banking/customers/delete-customer"
+            ]
+          },
+          {
+            "group": "Accounts",
+            "pages": [
+              "banking/accounts/create-account",
+              "banking/accounts/list-accounts",
+              "banking/accounts/get-account",
+              "banking/accounts/update-account",
+              "banking/accounts/close-account",
+              "banking/accounts/list-customer-accounts",
+              "banking/accounts/get-statements"
+            ]
+          },
+          {
+            "group": "Account Currencies",
+            "pages": [
+              "banking/currencies/add-currency",
+              "banking/currencies/list-account-currencies",
+              "banking/currencies/remove-currency",
+              "banking/currencies/list-supported-currencies"
+            ]
+          },
+          {
+            "group": "Beneficiaries",
+            "pages": [
+              "banking/beneficiaries/create-beneficiary",
+              "banking/beneficiaries/list-beneficiaries",
+              "banking/beneficiaries/get-beneficiary",
+              "banking/beneficiaries/update-beneficiary",
+              "banking/beneficiaries/delete-beneficiary"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "pages": [
+              "banking/transactions/create-transaction",
+              "banking/transactions/list-transactions",
+              "banking/transactions/get-transaction",
+              "banking/transactions/confirm-transaction",
+              "banking/transactions/cancel-transaction"
+            ]
+          },
+          {
+            "group": "Companies",
+            "pages": [
+              "banking/companies/create-company",
+              "banking/companies/list-companies",
+              "banking/companies/get-company",
+              "banking/companies/update-company",
+              "banking/companies/delete-company"
+            ]
+          },
+          {
+            "group": "IBAN Validation",
+            "pages": [
+              "banking/iban/validate-iban"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "POS API",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "pos/index"
+            ]
+          },
+          {
+            "group": "Integration",
+            "pages": [
+              "pos/checkout",
+              "pos/webhooks",
+              "pos/sandbox"
             ]
           }
         ]
@@ -71,14 +140,9 @@
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
+          "anchor": "API Status",
+          "href": "https://status.relm.co",
+          "icon": "signal"
         }
       ]
     }
@@ -91,32 +155,38 @@
     "links": [
       {
         "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "href": "mailto:support@relm.co"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
+      "label": "Sign Up",
+      "href": "https://relm.co"
     }
   },
   "contextual": {
     "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
+      "copy",
+      "view",
+      "claude",
+      "chatgpt"
+    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "website": "https://relm.co",
+      "linkedin": "https://linkedin.com/company/relm"
     }
-  }
+  },
+  "api": {
+    "baseUrl": [
+      "https://api.relm.co/v1",
+      "https://sandbox.api.relm.co/v1"
+    ],
+    "auth": {
+      "method": "key",
+      "name": "Authorization"
+    }
+  },
+  "openapi": "banking/openapi.yaml"
 }

@@ -1,0 +1,61 @@
+---
+title: "Authentication"
+sidebarTitle: "Overview"
+description: "Secure your API requests with ECDSA signature-based authentication"
+---
+
+The Relm API uses **ECDSA (Elliptic Curve Digital Signature Algorithm)** with the **secp256k1** curve for request authentication. This provides cryptographic proof that each request originates from an authorized client.
+
+## How it works
+
+<Steps>
+  <Step title="Generate an API key pair">
+    Sign up at the Relm portal and complete onboarding to receive your **Key ID** and **Private Key**.
+  </Step>
+  <Step title="Sign each request">
+    Build a canonical string from the request components (method, path, timestamp, body hash) and sign it with your private key.
+  </Step>
+  <Step title="Include the signature in headers">
+    Add the `Authorization` header with the format `Signature keyId:signature:timestamp`.
+  </Step>
+  <Step title="Server validates the signature">
+    The Relm server verifies the signature using your corresponding public key.
+  </Step>
+</Steps>
+
+## Authorization header format
+
+Every authenticated request must include:
+
+```
+Authorization: Signature {keyId}:{signature}:{timestamp}
+```
+
+| Component | Description |
+|---|---|
+| `keyId` | Your API key identifier |
+| `signature` | Base64-encoded ECDSA signature |
+| `timestamp` | Unix timestamp (seconds since epoch) |
+
+## Key format
+
+- Keys are stored in **DER format**, encoded as **base64 strings**
+- The signing curve is **secp256k1** (same as Bitcoin)
+- Signatures use **SHA-256** hashing
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Create API key" icon="key" href="/authentication/create-api-key">
+    Generate your API credentials.
+  </Card>
+  <Card title="Signing process" icon="file-signature" href="/authentication/signing-process">
+    Learn the step-by-step signing process.
+  </Card>
+  <Card title="Code examples" icon="code" href="/authentication/examples">
+    Implementation in JavaScript, Python, and Postman.
+  </Card>
+  <Card title="Security best practices" icon="shield-halved" href="/authentication/security">
+    Keep your integration secure.
+  </Card>
+</CardGroup>

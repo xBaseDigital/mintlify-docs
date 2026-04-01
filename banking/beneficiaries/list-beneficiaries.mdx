@@ -1,0 +1,47 @@
+---
+title: "List beneficiaries"
+api: "GET /accounts/{account_id}/beneficiary"
+description: "Retrieve all beneficiaries for an account"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Maximum number of results to return.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number for pagination.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl https://api.relm.co/v1/accounts/acc_xyz789/beneficiary \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+[
+  {
+    "id": "ben_abc123",
+    "name": "Jane Smith",
+    "account_number": "87654321",
+    "sort_code": "20-00-00",
+    "currency": "GBP",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "ben_def456",
+    "name": "Acme Corp",
+    "iban": "DE89370400440532013000",
+    "bic": "COBADEFFXXX",
+    "currency": "EUR",
+    "status": "ACTIVE"
+  }
+]
+```
+</ResponseExample>

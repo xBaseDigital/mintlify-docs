@@ -1,0 +1,25 @@
+---
+title: "Delete company"
+api: "DELETE /companies/{company_id}"
+description: "Delete a company record"
+---
+
+<Warning>
+  This action is irreversible. All associated company data will be permanently removed.
+</Warning>
+
+<ParamField path="company_id" type="string" required>
+  The unique identifier of the company.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.relm.co/v1/companies/comp_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 204
+```
+</ResponseExample>

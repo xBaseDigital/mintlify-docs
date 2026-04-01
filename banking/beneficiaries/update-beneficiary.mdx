@@ -1,0 +1,39 @@
+---
+title: "Update beneficiary"
+api: "PUT /accounts/{account_id}/beneficiaries/{beneficiary_id}"
+description: "Update the status of a beneficiary"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField path="beneficiary_id" type="string" required>
+  The unique identifier of the beneficiary.
+</ParamField>
+
+<ParamField body="status" type="string">
+  Updated status for the beneficiary.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X PUT https://api.relm.co/v1/accounts/acc_xyz789/beneficiaries/ben_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "CONFIRMED"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "id": "ben_abc123",
+  "name": "Jane Smith",
+  "status": "CONFIRMED",
+  "updated_at": "2024-01-21T14:30:00Z"
+}
+```
+</ResponseExample>

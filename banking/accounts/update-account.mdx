@@ -1,0 +1,39 @@
+---
+title: "Update account"
+api: "PUT /accounts/{account_id}"
+description: "Update details of an existing account"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField body="name" type="string">
+  Updated friendly name for the account.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X PUT https://api.relm.co/v1/accounts/acc_xyz789 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Primary GBP Account"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "id": "acc_xyz789",
+  "customer_id": "cust_abc123",
+  "type": "PERSONAL",
+  "currency": "GBP",
+  "name": "Primary GBP Account",
+  "status": "ACTIVE",
+  "balance": 15000.50,
+  "updated_at": "2024-02-01T09:15:00Z"
+}
+```
+</ResponseExample>

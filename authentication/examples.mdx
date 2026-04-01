@@ -1,0 +1,292 @@
+---
+title: "Implementation examples"
+sidebarTitle: "Examples"
+description: "Ready-to-use code examples for JavaScript, Python, and Postman"
+---
+
+## JavaScript (Node.js / Browser)
+
+Requires the `crypto-js` and `elliptic` libraries:
+
+```bash
+npm install crypto-js elliptic
+```
+
+```javascript
+const CryptoJS = require('crypto-js');
+const elliptic = require('elliptic');
+
+async function signRequest(method, path, body, contentType, keyId, privateKeyBase64) {
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+
+  // Build canonical string
+  const parts = [method.toUpperCase(), path, timestamp];
+
+  if (['POST', 'PUT', 'PATCH'].includes(method.toUpperCase()) && body) {
+    const bodyHash = CryptoJS.SHA256(body).toString(CryptoJS.enc.Hex);
+    parts.push(bodyHash);
+
+    if (contentType) {
+      parts.push(contentType);
+    }
+  }
+
+  const canonicalString = parts.join('\n');
+
+  // Extract private key from DER format
+  const derBuffer = CryptoJS.enc.Base64.parse(privateKeyBase64);
+  const derBytes = [];
+  for (let i = 0; i < derBuffer.sigBytes; i++) {
+    derBytes.push(
+      (derBuffer.words[Math.floor(i / 4)] >>> (24 - (i % 4) * 8)) & 0xff
+    );
+  }
+
+  // Find the 32-byte private key in PKCS#8 DER structure
+  let privateKeyHex;
+  for (let i = 0; i < derBytes.length - 32; i++) {
+    if (derBytes[i] === 0x04 && derBytes[i + 1] === 0x20) {
+      const candidateKey = derBytes.slice(i + 2, i + 34);
+      privateKeyHex = candidateKey
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      break;
+    }
+  }
+
+  if (!privateKeyHex) {
+    privateKeyHex = derBytes
+      .slice(-32)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  // Create ECDSA signature
+  const ec = new elliptic.ec('secp256k1');
+  const keyPair = ec.keyFromPrivate(privateKeyHex, 'hex');
+  const messageHash = CryptoJS.SHA256(canonicalString).toString(
+    CryptoJS.enc.Hex
+  );
+  const signature = keyPair.sign(messageHash, { canonical: true });
+
+  // Convert to base64
+  const derSignature = signature.toDER();
+  const signatureBase64 = btoa(
+    String.fromCharCode.apply(null, derSignature)
+  );
+
+  return `Signature ${keyId}:${signatureBase64}:${timestamp}`;
+}
+
+// Usage
+const authHeader = await signRequest(
+  'GET',
+  '/v1/currencies',
+  null,
+  null,
+  'your-key-id',
+  'your-private-key-base64'
+);
+
+fetch('https://api.relm.co/v1/currencies', {
+  headers: { Authorization: authHeader },
+});
+```
+
+## Python
+
+Requires the `cryptography` library:
+
+```bash
+pip install cryptography requests
+```
+
+```python
+import hashlib
+import base64
+import time
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.serialization import load_der_private_key
+
+def sign_request(method, path, body=None, content_type=None,
+                 key_id=None, private_key_base64=None):
+    timestamp = str(int(time.time()))
+
+    # Build canonical string
+    parts = [method.upper(), path, timestamp]
+
+    if method.upper() in ['POST', 'PUT', 'PATCH'] and body:
+        body_hash = hashlib.sha256(body.encode()).hexdigest()
+        parts.append(body_hash)
+
+        if content_type:
+            parts.append(content_type)
+
+    canonical_string = '\n'.join(parts)
+
+    # Load private key from DER format
+    private_key_der = base64.b64decode(private_key_base64)
+    private_key = load_der_private_key(private_key_der, password=None)
+
+    # Sign the canonical string
+    canonical_bytes = canonical_string.encode('utf-8')
+    signature = private_key.sign(
+        canonical_bytes,
+        ec.ECDSA(hashes.SHA256())
+    )
+    signature_base64 = base64.b64encode(signature).decode('ascii')
+
+    return f"Signature {key_id}:{signature_base64}:{timestamp}"
+
+# Usage
+import requests
+
+auth_header = sign_request(
+    'GET',
+    '/v1/currencies',
+    key_id='your-key-id',
+    private_key_base64='your-private-key-base64'
+)
+
+response = requests.get(
+    'https://api.relm.co/v1/currencies',
+    headers={'Authorization': auth_header}
+)
+
+print(response.json())
+```
+
+## Postman
+
+Use this pre-request script to automatically sign requests in Postman.
+
+### Environment variables
+
+Set these in your Postman environment:
+
+| Variable | Value |
+|---|---|
+| `keyId` | Your API key ID (e.g., `a1b2c3d4e5f6g7h8`) |
+| `privateKey` | Your base64-encoded private key (the `apiSecret` from key creation) |
+
+### Pre-request script
+
+```javascript
+new Promise((resolve, reject) => {
+  // Load crypto-js for hashing
+  pm.sendRequest(
+    'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js',
+    (err, res) => {
+      if (err) return reject(err);
+
+      const sandbox = {};
+      const cryptoJsLoader = new Function('window', 'self', res.text());
+      cryptoJsLoader.call(sandbox, sandbox, sandbox);
+
+      // Load elliptic for ECDSA
+      pm.sendRequest(
+        'https://cdnjs.cloudflare.com/ajax/libs/elliptic/6.5.4/elliptic.min.js',
+        (err, res) => {
+          if (err) return reject(err);
+
+          const ellipticLoader = new Function('window', 'self', res.text());
+          ellipticLoader.call(sandbox, sandbox, sandbox);
+
+          try {
+            const { CryptoJS, elliptic } = sandbox;
+
+            const base64PrivateKey = pm.environment.get('privateKey');
+            const keyId = pm.environment.get('keyId');
+
+            if (!base64PrivateKey || !keyId) {
+              throw new Error('Missing privateKey or keyId in environment');
+            }
+
+            const method = pm.request.method.toUpperCase();
+            const path = pm.request.url.getPathWithQuery();
+            const timestamp = Math.floor(Date.now() / 1000).toString();
+
+            const parts = [method, path, timestamp];
+
+            if (['POST', 'PUT', 'PATCH'].includes(method)) {
+              const body = pm.request.body
+                ? pm.request.body.raw || ''
+                : '';
+              const bodyHash = CryptoJS.SHA256(body).toString(
+                CryptoJS.enc.Hex
+              );
+              parts.push(bodyHash);
+
+              const contentType =
+                pm.request.headers.get('Content-Type');
+              if (contentType) {
+                parts.push(contentType);
+              }
+            }
+
+            const canonicalString = parts.join('\n');
+
+            // Parse DER private key
+            const derBuffer =
+              CryptoJS.enc.Base64.parse(base64PrivateKey);
+            const derBytes = [];
+            for (let i = 0; i < derBuffer.sigBytes; i++) {
+              derBytes.push(
+                (derBuffer.words[Math.floor(i / 4)] >>>
+                  (24 - (i % 4) * 8)) &
+                  0xff
+              );
+            }
+
+            let privateKeyHex;
+            for (let i = 0; i < derBytes.length - 32; i++) {
+              if (derBytes[i] === 0x04 && derBytes[i + 1] === 0x20) {
+                const candidateKey = derBytes.slice(i + 2, i + 34);
+                privateKeyHex = candidateKey
+                  .map((b) => b.toString(16).padStart(2, '0'))
+                  .join('');
+                break;
+              }
+            }
+
+            if (!privateKeyHex) {
+              privateKeyHex = derBytes
+                .slice(-32)
+                .map((b) => b.toString(16).padStart(2, '0'))
+                .join('');
+            }
+
+            // Sign
+            const ec = new elliptic.ec('secp256k1');
+            const keyPair = ec.keyFromPrivate(privateKeyHex, 'hex');
+            const messageHash = CryptoJS.SHA256(
+              canonicalString
+            ).toString(CryptoJS.enc.Hex);
+            const signature = keyPair.sign(messageHash, {
+              canonical: true,
+            });
+
+            const derSignature = signature.toDER();
+            const signatureBase64 = btoa(
+              String.fromCharCode.apply(null, derSignature)
+            );
+
+            const authHeader = `Signature ${keyId}:${signatureBase64}:${timestamp}`;
+            pm.request.headers.upsert({
+              key: 'Authorization',
+              value: authHeader,
+            });
+
+            console.log('Auth header set successfully');
+            resolve();
+          } catch (error) {
+            console.error('Signing error:', error);
+            reject(error);
+          }
+        }
+      );
+    }
+  );
+});
+```

@@ -1,0 +1,33 @@
+---
+title: "List account currencies"
+api: "GET /accounts/{account_id}/currencies"
+description: "Retrieve currencies linked to an account"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl https://api.relm.co/v1/accounts/acc_xyz789/currencies \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+[
+  {
+    "currency_code": "GBP",
+    "balance": 15000.50,
+    "status": "ACTIVE"
+  },
+  {
+    "currency_code": "EUR",
+    "balance": 5000.00,
+    "status": "ACTIVE"
+  }
+]
+```
+</ResponseExample>

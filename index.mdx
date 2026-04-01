@@ -1,97 +1,83 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Relm Developer Portal"
+sidebarTitle: "Home"
+description: "Build powerful financial integrations with the Relm Banking and POS APIs"
 ---
 
-## Setting up
+Welcome to the Relm developer documentation. Integrate multi-currency banking, payments, and point-of-sale solutions into your applications.
 
-Get your documentation site up and running in minutes.
+## Get started
+
+<CardGroup cols={2}>
+  <Card
+    title="Quick start guide"
+    icon="rocket"
+    href="/getting-started"
+  >
+    Set up your API credentials and make your first request in minutes.
+  </Card>
+  <Card
+    title="Authentication"
+    icon="key"
+    href="/authentication"
+  >
+    Learn how to authenticate requests using ECDSA signatures.
+  </Card>
+  <Card
+    title="Banking API"
+    icon="building-columns"
+    href="/banking"
+  >
+    Manage customers, accounts, transactions, and beneficiaries.
+  </Card>
+  <Card
+    title="POS API"
+    icon="cash-register"
+    href="/pos"
+  >
+    Accept payments at point-of-sale with order creation and webhooks.
+  </Card>
+</CardGroup>
+
+## Base URLs
+
+<Tabs>
+  <Tab title="Production">
+    ```
+    https://api.relm.co/v1
+    ```
+  </Tab>
+  <Tab title="Sandbox">
+    ```
+    https://sandbox.api.relm.co/v1
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Use the sandbox environment for development and testing. No real transactions are processed in sandbox mode.
+</Note>
+
+## Key capabilities
+
+<CardGroup cols={3}>
+  <Card title="Multi-currency" icon="coins">
+    Support for multiple fiat currencies with real-time exchange rates.
+  </Card>
+  <Card title="KYC/KYB verification" icon="user-check">
+    Built-in customer verification through our Partner SDK integration.
+  </Card>
+  <Card title="Secure by design" icon="shield-halved">
+    ECDSA signature-based authentication with secp256k1 curve.
+  </Card>
+</CardGroup>
+
+## Need help?
 
 <Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
+  title="Contact support"
+  icon="envelope"
+  href="mailto:support@relm.co"
 >
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
-
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
+  Reach out to our team at **support@relm.co** for technical assistance.
 </Card>

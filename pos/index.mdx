@@ -1,0 +1,49 @@
+---
+title: "POS API"
+sidebarTitle: "Overview"
+description: "Accept payments at point-of-sale with the Relm POS API"
+---
+
+The Relm POS API enables merchants to create payment orders, receive real-time webhook notifications, and test transactions in a sandbox environment.
+
+## Base URLs
+
+| Environment | URL |
+|---|---|
+| Production | `https://api.relm.co/v1` |
+| Sandbox | `https://sandbox.api.relm.co/v1` |
+
+## Authentication
+
+All POS API endpoints require ECDSA signature authentication. See the [Authentication guide](/authentication) for details.
+
+## Integration steps
+
+<Steps>
+  <Step title="Create a checkout order">
+    Submit an order with amount, currency, and merchant details.
+  </Step>
+  <Step title="Set up webhooks">
+    Register your webhook endpoint to receive real-time order status updates.
+  </Step>
+  <Step title="Test in sandbox">
+    Use the sandbox environment to confirm orders and test your integration.
+  </Step>
+  <Step title="Go live">
+    Switch to the production base URL when ready.
+  </Step>
+</Steps>
+
+## Sections
+
+<CardGroup cols={3}>
+  <Card title="Order creation" icon="cart-shopping" href="/pos/checkout">
+    Create checkout orders for customer payments.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/pos/webhooks">
+    Receive real-time notifications for order events.
+  </Card>
+  <Card title="Sandbox testing" icon="flask" href="/pos/sandbox">
+    Test and confirm orders in the sandbox environment.
+  </Card>
+</CardGroup>

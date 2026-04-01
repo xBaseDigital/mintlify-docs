@@ -1,0 +1,29 @@
+---
+title: "Remove currency"
+api: "DELETE /accounts/{account_id}/currencies/{currency_code}"
+description: "Unlink a currency from an account"
+---
+
+<Warning>
+  Ensure the currency balance is zero before removing it from the account.
+</Warning>
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField path="currency_code" type="string" required>
+  The ISO 4217 currency code to remove (e.g., `EUR`).
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.relm.co/v1/accounts/acc_xyz789/currencies/EUR \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+```
+</ResponseExample>

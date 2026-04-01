@@ -1,0 +1,56 @@
+---
+title: "List transactions"
+api: "GET /accounts/{account_id}/transactions"
+description: "Retrieve transaction history for an account"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number for pagination.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Maximum number of results per page.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl "https://api.relm.co/v1/accounts/acc_xyz789/transactions?limit=10&page=1" \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "data": [
+    {
+      "id": "txn_abc123",
+      "amount": 1000.00,
+      "currency": "GBP",
+      "type": "PAYOUT",
+      "status": "COMPLETED",
+      "reference": "Invoice #1234",
+      "created_at": "2024-01-25T10:00:00Z"
+    },
+    {
+      "id": "txn_def456",
+      "amount": 500.00,
+      "currency": "GBP",
+      "type": "PAYIN",
+      "status": "COMPLETED",
+      "reference": "Payment received",
+      "created_at": "2024-01-24T15:30:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 25
+  }
+}
+```
+</ResponseExample>

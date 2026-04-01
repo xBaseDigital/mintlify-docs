@@ -1,0 +1,50 @@
+---
+title: "Open account"
+api: "POST /accounts"
+description: "Create a new account (personal, savings, or business)"
+---
+
+<ParamField body="customer_id" type="string" required>
+  The customer ID to associate this account with.
+</ParamField>
+
+<ParamField body="type" type="string" required>
+  Account type: `PERSONAL`, `SAVINGS`, or `BUSINESS`.
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+  Primary currency for the account (ISO 4217 code, e.g., `GBP`, `EUR`, `USD`).
+</ParamField>
+
+<ParamField body="name" type="string">
+  A friendly name for the account.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.relm.co/v1/accounts \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "cust_abc123",
+    "type": "PERSONAL",
+    "currency": "GBP",
+    "name": "Main Account"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "id": "acc_xyz789",
+  "customer_id": "cust_abc123",
+  "type": "PERSONAL",
+  "currency": "GBP",
+  "name": "Main Account",
+  "status": "ACTIVE",
+  "balance": 0,
+  "created_at": "2024-01-15T10:30:00Z"
+}
+```
+</ResponseExample>

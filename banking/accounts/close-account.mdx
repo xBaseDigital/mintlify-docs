@@ -1,0 +1,25 @@
+---
+title: "Close account"
+api: "DELETE /accounts/{account_id}"
+description: "Permanently close an account"
+---
+
+<Warning>
+  This action is irreversible. Ensure the account balance is zero before closing.
+</Warning>
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.relm.co/v1/accounts/acc_xyz789 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 204
+```
+</ResponseExample>

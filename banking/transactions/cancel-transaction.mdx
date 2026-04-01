@@ -1,0 +1,29 @@
+---
+title: "Cancel transaction"
+api: "DELETE /accounts/{account_id}/transactions/{transaction_id}"
+description: "Cancel a pending transaction"
+---
+
+<Note>
+  Only transactions with `PENDING` status can be cancelled.
+</Note>
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField path="transaction_id" type="string" required>
+  The unique identifier of the transaction.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.relm.co/v1/accounts/acc_xyz789/transactions/txn_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 204
+```
+</ResponseExample>

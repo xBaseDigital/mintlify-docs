@@ -1,0 +1,100 @@
+---
+title: "Webhooks"
+description: "Receive real-time notifications for POS order events"
+---
+
+## Overview
+
+Webhooks notify your application in real time when order statuses change. Configure a webhook endpoint to receive `POST` requests with event data.
+
+## Setup
+
+Register your webhook URL when creating an order (via the `webhook_url` field) or configure a global webhook URL in your merchant settings.
+
+<Note>
+  Your webhook endpoint must respond with a `200` status code within 10 seconds. Failed deliveries are retried up to 3 times with exponential backoff.
+</Note>
+
+## Event types
+
+| Event | Description |
+|---|---|
+| `order.created` | A new order has been created |
+| `order.processing` | Payment is being processed |
+| `order.completed` | Payment was successful |
+| `order.failed` | Payment attempt failed |
+| `order.expired` | Order expired before payment |
+| `order.cancelled` | Order was cancelled |
+
+## Webhook payload
+
+All webhook events follow this structure:
+
+```json
+{
+  "event": "order.completed",
+  "timestamp": "2024-01-25T12:01:30Z",
+  "data": {
+    "id": "ord_abc123",
+    "amount": 25.50,
+    "currency": "GBP",
+    "status": "COMPLETED",
+    "reference": "ORDER-001",
+    "merchant_id": "merch_abc123",
+    "completed_at": "2024-01-25T12:01:30Z"
+  }
+}
+```
+
+## Verifying webhooks
+
+Webhook requests include a signature header to verify authenticity:
+
+```
+X-Relm-Signature: {signature}
+```
+
+Verify the signature using your API key to ensure the webhook originated from Relm.
+
+```javascript
+const crypto = require('crypto');
+
+function verifyWebhook(payload, signature, secret) {
+  const expectedSignature = crypto
+    .createHmac('sha256', secret)
+    .update(payload)
+    .digest('hex');
+
+  return crypto.timingSafeEqual(
+    Buffer.from(signature),
+    Buffer.from(expectedSignature)
+  );
+}
+
+// In your webhook handler
+app.post('/webhooks/relm', (req, res) => {
+  const signature = req.headers['x-relm-signature'];
+  const isValid = verifyWebhook(
+    JSON.stringify(req.body),
+    signature,
+    process.env.WEBHOOK_SECRET
+  );
+
+  if (!isValid) {
+    return res.status(401).send('Invalid signature');
+  }
+
+  // Process the event
+  const { event, data } = req.body;
+  console.log(`Received ${event} for order ${data.id}`);
+
+  res.status(200).send('OK');
+});
+```
+
+## Best practices
+
+- Always verify webhook signatures before processing events
+- Respond with `200` quickly, then process the event asynchronously
+- Handle duplicate events idempotently (use the order `id` as a deduplication key)
+- Log all received webhooks for debugging

@@ -1,0 +1,93 @@
+---
+title: "Troubleshooting"
+description: "Common authentication issues and how to resolve them"
+---
+
+## Common issues
+
+<AccordionGroup>
+  <Accordion title="Invalid Signature" icon="triangle-exclamation">
+    **Causes:**
+    - Canonical string format is incorrect (wrong order, missing components)
+    - Timestamp is not current (outside the 5-minute tolerance)
+    - Incorrect private key extraction from DER format
+    - Body hash mismatch (body changed after signing)
+
+    **Solutions:**
+    - Double-check the canonical string format matches `METHOD\nPATH\nTIMESTAMP[\nBODY_HASH[\nCONTENT_TYPE]]`
+    - Ensure the timestamp is in Unix seconds (not milliseconds)
+    - Verify you are using the correct private key for the given `keyId`
+  </Accordion>
+
+  <Accordion title="Authentication Failed" icon="lock">
+    **Causes:**
+    - The `keyId` does not match any active API key
+    - The API key has been revoked
+    - Incorrect Authorization header format
+
+    **Solutions:**
+    - Verify your `keyId` in the Relm portal
+    - Check if the key is still active (not revoked)
+    - Ensure the header format is `Signature keyId:signature:timestamp`
+  </Accordion>
+
+  <Accordion title="Timestamp Outside Tolerance" icon="clock">
+    **Causes:**
+    - Your system clock is not synchronized
+    - The request took too long to reach the server
+
+    **Solutions:**
+    - Synchronize your system clock using NTP
+    - Generate the timestamp as close to sending the request as possible
+    - Ensure your timestamp is within 5 minutes of the server time
+  </Accordion>
+
+  <Accordion title="403 Unauthorised" icon="ban">
+    **Causes:**
+    - Missing Authorization header entirely
+    - Using Bearer token authentication instead of Signature
+    - Insufficient permissions for the endpoint
+
+    **Solutions:**
+    - Ensure every request includes the `Authorization: Signature ...` header
+    - Check that your API key has the required permissions
+  </Accordion>
+</AccordionGroup>
+
+## Debug checklist
+
+Use this checklist when debugging authentication issues:
+
+```javascript
+// Log these values for debugging
+console.log('Method:', method);
+console.log('Path:', path);
+console.log('Timestamp:', timestamp);
+console.log('Body hash:', bodyHash);
+console.log('Content type:', contentType);
+console.log('Canonical string:', JSON.stringify(canonicalString));
+console.log('Message hash:', messageHash);
+console.log('Signature:', signatureBase64);
+```
+
+<Steps>
+  <Step title="Verify the canonical string">
+    Print the canonical string and check that each component is correct and in the right order.
+  </Step>
+  <Step title="Check the timestamp">
+    Ensure the timestamp is a Unix timestamp in **seconds** (10 digits), not milliseconds (13 digits).
+  </Step>
+  <Step title="Verify the private key">
+    Confirm the private key base64 string matches the `apiSecret` you received when creating the API key.
+  </Step>
+  <Step title="Check the header format">
+    The header must be exactly: `Signature {keyId}:{signature}:{timestamp}` with no extra spaces.
+  </Step>
+</Steps>
+
+## Still having issues?
+
+Contact our support team at [support@relm.co](mailto:support@relm.co) with:
+- The error message you are receiving
+- The endpoint you are calling
+- Your `keyId` (never share your private key)

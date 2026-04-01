@@ -1,0 +1,38 @@
+---
+title: "Get customer"
+api: "GET /customers/{customer_id}"
+description: "Retrieve details of a specific customer"
+---
+
+<ParamField path="customer_id" type="string" required>
+  The unique identifier of the customer.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl https://api.relm.co/v1/customers/cust_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "id": "cust_abc123",
+  "first_name": "John",
+  "last_name": "Doe",
+  "email": "john@example.com",
+  "type": "INDIVIDUAL",
+  "status": "ACTIVE",
+  "date_of_birth": "1990-01-15",
+  "address": {
+    "line1": "123 Main Street",
+    "city": "London",
+    "postcode": "EC1A 1BB",
+    "country": "GB"
+  },
+  "created_at": "2024-01-15T10:30:00Z",
+  "updated_at": "2024-01-15T10:30:00Z"
+}
+```
+</ResponseExample>

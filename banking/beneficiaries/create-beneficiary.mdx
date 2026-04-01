@@ -1,0 +1,91 @@
+---
+title: "Create beneficiary"
+api: "POST /accounts/{account_id}/beneficiary"
+description: "Add a new beneficiary for transfers"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the source account.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Full name of the beneficiary.
+</ParamField>
+
+<ParamField body="account_number" type="string">
+  Beneficiary's account number.
+</ParamField>
+
+<ParamField body="sort_code" type="string">
+  Beneficiary's sort code (UK domestic transfers).
+</ParamField>
+
+<ParamField body="iban" type="string">
+  Beneficiary's IBAN (international transfers).
+</ParamField>
+
+<ParamField body="bic" type="string">
+  Beneficiary's BIC/SWIFT code.
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+  Currency code for the beneficiary (ISO 4217).
+</ParamField>
+
+<ParamField body="address" type="object">
+  Beneficiary's address.
+  <Expandable>
+    <ParamField body="line1" type="string">Street address.</ParamField>
+    <ParamField body="city" type="string">City.</ParamField>
+    <ParamField body="country" type="string">ISO 3166-1 alpha-2 country code.</ParamField>
+  </Expandable>
+</ParamField>
+
+The response includes a `validation` object with the result of name verification (Confirmation of Payee).
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.relm.co/v1/accounts/acc_xyz789/beneficiary \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Jane Smith",
+    "account_number": "87654321",
+    "sort_code": "20-00-00",
+    "currency": "GBP"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "beneficiary": {
+    "id": "ben_abc123",
+    "name": "Jane Smith",
+    "account_number": "87654321",
+    "sort_code": "20-00-00",
+    "currency": "GBP",
+    "status": "ACTIVE",
+    "created_at": "2024-01-20T10:00:00Z"
+  },
+  "validation": {
+    "name_match": true,
+    "reason": "Name matches account holder",
+    "reason_code": "MATCH",
+    "actual_name": "Jane Smith"
+  }
+}
+```
+</ResponseExample>
+
+### Validation reason codes
+
+| Code | Description |
+|---|---|
+| `MATCH` | Name matches the account holder |
+| `NOT_MATCH` | Name does not match |
+| `OPTED_OUT` | Receiving bank opted out of verification |
+| `NOT_SUPPORTED` | Verification not supported for this bank |
+| `SWITCHED_ACCOUNT` | Account has been switched to a new provider |
+| `SERVER_ERROR` | Verification service unavailable |

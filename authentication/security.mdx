@@ -1,0 +1,46 @@
+---
+title: "Security best practices"
+sidebarTitle: "Security"
+description: "Guidelines for securing your Relm API integration"
+---
+
+## Key management
+
+<AccordionGroup>
+  <Accordion title="Store private keys securely">
+    Use environment variables, secret management systems (e.g., AWS Secrets Manager, HashiCorp Vault), or hardware security modules. Never hardcode keys in source code.
+  </Accordion>
+  <Accordion title="Never expose keys in client-side code">
+    Private keys must only be used server-side. Browser or mobile applications should proxy requests through your backend.
+  </Accordion>
+  <Accordion title="Rotate keys regularly">
+    Create new API keys periodically and revoke old ones. This limits the window of exposure if a key is compromised.
+  </Accordion>
+  <Accordion title="Revoke compromised keys immediately">
+    If you suspect a key has been exposed, revoke it via `DELETE /api/keys/{keyId}` and generate a new one.
+  </Accordion>
+</AccordionGroup>
+
+## Request security
+
+- **Use HTTPS** for all API requests — never send requests over plain HTTP
+- **Validate timestamps** — the server rejects requests older than 5 minutes to prevent replay attacks
+- **Validate all responses** — verify response signatures and status codes before processing data
+- **Log authentication attempts** — monitor for unusual patterns or repeated failures
+
+## Error handling
+
+- Do not expose detailed error messages to end users
+- Implement rate limiting for authentication failures in your application
+- Monitor for unusual authentication patterns (e.g., requests from unexpected IP ranges)
+
+## Technical specifications
+
+| Parameter | Value |
+|---|---|
+| Curve | secp256k1 |
+| Hash algorithm | SHA-256 |
+| Key format | DER, base64-encoded |
+| Signature format | ECDSA DER, base64-encoded |
+| Timestamp tolerance | 300 seconds (5 minutes) |
+| Authorization prefix | `Signature` (case-insensitive) |

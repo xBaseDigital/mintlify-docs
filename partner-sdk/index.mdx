@@ -1,0 +1,180 @@
+---
+title: "Partner SDK"
+sidebarTitle: "KYC/KYB verification"
+description: "Integrate Sumsub WebSDK for customer KYC/KYB verification"
+---
+
+The Partner SDK enables you to embed customer identity verification (KYC/KYB) directly into your application using the Sumsub WebSDK.
+
+## Base URLs
+
+| Environment | URL |
+|---|---|
+| Production | `https://api.relm.co/v1` |
+| Sandbox | `https://sandbox.api.relm.co/v1` |
+
+## Authentication
+
+All requests require ECDSA signature authentication. See the [Authentication guide](/authentication) for details.
+
+## Step 1: Get an access token
+
+Request an access token from the Relm API to initialize the verification SDK.
+
+```
+POST /partners/ssb/access-token
+```
+
+**Headers:**
+
+```
+Authorization: Signature {keyId}:{signature}:{timestamp}
+Content-Type: application/json
+```
+
+**Request body:**
+
+<ParamField body="externalUserId" type="string" required>
+  Your unique identifier for the customer.
+</ParamField>
+
+<ParamField body="customerType" type="string" required>
+  Either `INDIVIDUAL` (KYC) or `BUSINESS` (KYB). This determines the verification level applied.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.relm.co/v1/partners/ssb/access-token \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalUserId": "user_12345",
+    "customerType": "INDIVIDUAL"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "userId": "ssb_user_abc123"
+}
+```
+</ResponseExample>
+
+## Step 2: Install the SDK
+
+<CodeGroup>
+
+```bash npm
+npm install @sumsub/websdk
+```
+
+```bash yarn
+yarn add @sumsub/websdk
+```
+
+```html CDN
+<script src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
+```
+
+</CodeGroup>
+
+## Step 3: Initialize the SDK
+
+Add a container element to your HTML:
+
+```html
+<div id="sumsub-websdk-container"></div>
+```
+
+Initialize the SDK with your access token:
+
+```javascript
+import snsWebSdk from '@sumsub/websdk';
+
+function launchWebSdk(accessToken) {
+  const snsWebSdkInstance = snsWebSdk
+    .init(accessToken, () => {
+      // Token refresh callback — fetch a new token from your backend
+      return fetch('/api/sumsub/token')
+        .then((res) => res.json())
+        .then((data) => data.token);
+    })
+    .withConf({
+      lang: 'en',
+      theme: 'light',
+    })
+    .withOptions({
+      addViewportTag: false,
+      adaptIframeHeight: true,
+    })
+    .on('idCheck.onStepCompleted', (payload) => {
+      console.log('Step completed:', payload);
+    })
+    .on('idCheck.onError', (error) => {
+      console.error('Verification error:', error);
+    })
+    .build();
+
+  snsWebSdkInstance.launch('#sumsub-websdk-container');
+}
+```
+
+## React integration
+
+For React applications, use the `@sumsub/websdk-react` wrapper:
+
+```bash
+npm install @sumsub/websdk-react
+```
+
+```jsx
+import SumsubWebSdk from '@sumsub/websdk-react';
+
+function VerificationWidget({ accessToken }) {
+  return (
+    <SumsubWebSdk
+      accessToken={accessToken}
+      expirationHandler={() =>
+        fetch('/api/sumsub/token')
+          .then((res) => res.json())
+          .then((data) => data.token)
+      }
+      config={{
+        lang: 'en',
+        theme: 'light',
+      }}
+      options={{
+        addViewportTag: false,
+        adaptIframeHeight: true,
+      }}
+      onMessage={(type, payload) => {
+        console.log('Message:', type, payload);
+      }}
+      onError={(error) => {
+        console.error('Error:', error);
+      }}
+    />
+  );
+}
+```
+
+## Verification flow
+
+<Steps>
+  <Step title="Request access token">
+    Your backend calls the Relm API to get a Sumsub access token.
+  </Step>
+  <Step title="Initialize SDK">
+    Pass the token to the WebSDK to launch the verification UI.
+  </Step>
+  <Step title="Customer completes verification">
+    The customer uploads documents and completes identity checks.
+  </Step>
+  <Step title="Receive verification result">
+    The SDK emits events as steps complete. Sumsub also sends webhook notifications to your backend.
+  </Step>
+</Steps>

@@ -1,0 +1,100 @@
+---
+title: "Quick start"
+description: "Get up and running with the Relm API in minutes"
+---
+
+## Prerequisites
+
+Before you begin, you need:
+
+- A Relm account — [sign up at relm.co](https://relm.co)
+- API credentials (Key ID and Private Key)
+
+## Step 1: Get your API credentials
+
+After completing onboarding in the Relm portal, you receive:
+
+- **Key ID** — identifies your API key
+- **Private Key (API Secret)** — used to sign requests (stored as a base64-encoded DER key)
+
+<Warning>
+  Store your private key securely. It cannot be retrieved again after creation.
+</Warning>
+
+## Step 2: Choose your environment
+
+| Environment | Base URL |
+|---|---|
+| Production | `https://api.relm.co/v1` |
+| Sandbox | `https://sandbox.api.relm.co/v1` |
+
+Start with the **sandbox** for development and testing.
+
+## Step 3: Make your first request
+
+Every API request must include an `Authorization` header with an ECDSA signature.
+
+```bash
+Authorization: Signature {keyId}:{signature}:{timestamp}
+```
+
+Here is a complete example to list supported currencies:
+
+<CodeGroup>
+
+```javascript JavaScript
+const authHeader = await signRequest(
+  'GET',
+  '/v1/currencies',
+  null,
+  null,
+  'your-key-id',
+  'your-private-key-base64'
+);
+
+const response = await fetch('https://sandbox.api.relm.co/v1/currencies', {
+  headers: { 'Authorization': authHeader }
+});
+
+const currencies = await response.json();
+console.log(currencies);
+```
+
+```python Python
+auth_header = sign_request(
+    'GET',
+    '/v1/currencies',
+    key_id='your-key-id',
+    private_key_base64='your-private-key-base64'
+)
+
+response = requests.get(
+    'https://sandbox.api.relm.co/v1/currencies',
+    headers={'Authorization': auth_header}
+)
+
+print(response.json())
+```
+
+</CodeGroup>
+
+<Info>
+  See the [Authentication](/authentication) section for the full `signRequest` implementation.
+</Info>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication deep dive" icon="key" href="/authentication">
+    Understand the ECDSA signing process in detail.
+  </Card>
+  <Card title="Banking API" icon="building-columns" href="/banking">
+    Start managing customers, accounts, and transactions.
+  </Card>
+  <Card title="Partner SDK" icon="puzzle-piece" href="/partner-sdk">
+    Integrate KYC/KYB verification into your application.
+  </Card>
+  <Card title="POS API" icon="cash-register" href="/pos">
+    Set up point-of-sale payment processing.
+  </Card>
+</CardGroup>

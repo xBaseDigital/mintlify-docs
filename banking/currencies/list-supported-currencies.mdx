@@ -1,0 +1,39 @@
+---
+title: "List supported currencies"
+api: "GET /currencies"
+description: "Retrieve all currencies supported by the platform"
+---
+
+Returns the full list of fiat currencies available on the Relm platform.
+
+<RequestExample>
+```bash cURL
+curl https://api.relm.co/v1/currencies \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+[
+  {
+    "code": "GBP",
+    "name": "British Pound Sterling",
+    "symbol": "£",
+    "decimal_places": 2
+  },
+  {
+    "code": "EUR",
+    "name": "Euro",
+    "symbol": "€",
+    "decimal_places": 2
+  },
+  {
+    "code": "USD",
+    "name": "US Dollar",
+    "symbol": "$",
+    "decimal_places": 2
+  }
+]
+```
+</ResponseExample>

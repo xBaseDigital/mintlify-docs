@@ -1,0 +1,44 @@
+---
+title: "Update company"
+api: "PUT /companies/{company_id}"
+description: "Update company details"
+---
+
+<ParamField path="company_id" type="string" required>
+  The unique identifier of the company.
+</ParamField>
+
+<ParamField body="name" type="string">
+  Updated company name.
+</ParamField>
+
+<ParamField body="address" type="object">
+  Updated company address.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X PUT https://api.relm.co/v1/companies/comp_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "address": {
+      "line1": "2 New Business Park",
+      "city": "London",
+      "postcode": "EC2A 2BB",
+      "country": "GB"
+    }
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "id": "comp_abc123",
+  "name": "Acme Ltd",
+  "status": "ACTIVE",
+  "updated_at": "2024-02-01T09:15:00Z"
+}
+```
+</ResponseExample>

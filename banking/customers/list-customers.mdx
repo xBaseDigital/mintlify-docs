@@ -1,0 +1,39 @@
+---
+title: "List customers"
+api: "GET /customers"
+description: "Retrieve all customers"
+---
+
+Returns a list of all customers associated with your account.
+
+<RequestExample>
+```bash cURL
+curl https://api.relm.co/v1/customers \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+[
+  {
+    "id": "cust_abc123",
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john@example.com",
+    "type": "INDIVIDUAL",
+    "status": "ACTIVE",
+    "created_at": "2024-01-15T10:30:00Z"
+  },
+  {
+    "id": "cust_def456",
+    "first_name": "Jane",
+    "last_name": "Smith",
+    "email": "jane@company.com",
+    "type": "BUSINESS",
+    "status": "ACTIVE",
+    "created_at": "2024-01-16T14:00:00Z"
+  }
+]
+```
+</ResponseExample>

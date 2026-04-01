@@ -1,0 +1,25 @@
+---
+title: "Delete beneficiary"
+api: "DELETE /accounts/{account_id}/beneficiaries/{beneficiary_id}"
+description: "Remove a beneficiary"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the account.
+</ParamField>
+
+<ParamField path="beneficiary_id" type="string" required>
+  The unique identifier of the beneficiary.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.relm.co/v1/accounts/acc_xyz789/beneficiaries/ben_abc123 \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 204
+```
+</ResponseExample>

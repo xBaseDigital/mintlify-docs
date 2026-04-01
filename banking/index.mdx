@@ -1,0 +1,59 @@
+---
+title: "Banking API"
+sidebarTitle: "Overview"
+description: "Multi-currency banking platform API for managing customers, accounts, transactions, and beneficiaries"
+---
+
+The Relm Banking API enables secure and efficient management of financial operations. Build integrations that handle customer management, multi-currency accounts, transactions, beneficiaries, and more.
+
+## Base URLs
+
+| Environment | URL |
+|---|---|
+| Production | `https://api.relm.co/v1` |
+| Sandbox | `https://sandbox.api.relm.co/v1` |
+
+## Authentication
+
+All Banking API endpoints require ECDSA signature authentication. See the [Authentication guide](/authentication) for details.
+
+```
+Authorization: Signature {keyId}:{signature}:{timestamp}
+```
+
+## API sections
+
+<CardGroup cols={2}>
+  <Card title="Customers" icon="users" href="/banking/customers/create-customer">
+    Create and manage customer profiles (individual and business).
+  </Card>
+  <Card title="Accounts" icon="wallet" href="/banking/accounts/create-account">
+    Open, manage, and close multi-currency accounts.
+  </Card>
+  <Card title="Account Currencies" icon="coins" href="/banking/currencies/add-currency">
+    Add and manage currencies on customer accounts.
+  </Card>
+  <Card title="Beneficiaries" icon="user-plus" href="/banking/beneficiaries/create-beneficiary">
+    Set up and manage payment beneficiaries.
+  </Card>
+  <Card title="Transactions" icon="arrow-right-arrow-left" href="/banking/transactions/create-transaction">
+    Transfer money and track transaction history.
+  </Card>
+  <Card title="Companies" icon="building" href="/banking/companies/create-company">
+    Create and manage company profiles for business accounts.
+  </Card>
+  <Card title="IBAN Validation" icon="check" href="/banking/iban/validate-iban">
+    Validate IBAN numbers before initiating transfers.
+  </Card>
+</CardGroup>
+
+## Common response codes
+
+| Code | Description |
+|---|---|
+| `200` | Request successful |
+| `201` | Resource created successfully |
+| `204` | Resource deleted successfully |
+| `400` | Invalid request — check your request body |
+| `403` | Unauthorised — check your API key and signature |
+| `404` | Resource not found |

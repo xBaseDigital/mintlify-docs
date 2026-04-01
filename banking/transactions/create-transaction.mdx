@@ -1,0 +1,54 @@
+---
+title: "Create transaction"
+api: "POST /accounts/{account_id}/transactions"
+description: "Transfer money to a beneficiary"
+---
+
+<ParamField path="account_id" type="string" required>
+  The unique identifier of the source account.
+</ParamField>
+
+<ParamField body="beneficiary_id" type="string" required>
+  The ID of the beneficiary to send money to.
+</ParamField>
+
+<ParamField body="amount" type="number" required>
+  The amount to transfer.
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+  Currency for the transfer (ISO 4217 code).
+</ParamField>
+
+<ParamField body="reference" type="string">
+  Payment reference visible to the beneficiary.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.relm.co/v1/accounts/acc_xyz789/transactions \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "beneficiary_id": "ben_abc123",
+    "amount": 1000.00,
+    "currency": "GBP",
+    "reference": "Invoice #1234"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "id": "txn_abc123",
+  "account_id": "acc_xyz789",
+  "beneficiary_id": "ben_abc123",
+  "amount": 1000.00,
+  "currency": "GBP",
+  "reference": "Invoice #1234",
+  "status": "PENDING",
+  "created_at": "2024-01-25T10:00:00Z"
+}
+```
+</ResponseExample>

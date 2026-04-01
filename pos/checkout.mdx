@@ -1,0 +1,107 @@
+---
+title: "Order creation"
+sidebarTitle: "Checkout"
+description: "Create checkout orders for POS payments"
+---
+
+## Create an order
+
+Submit a new payment order for a customer at the point of sale.
+
+```
+POST /pos/orders
+```
+
+### Request body
+
+<ParamField body="amount" type="number" required>
+  The total order amount.
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+  Currency code (ISO 4217, e.g., `GBP`, `EUR`).
+</ParamField>
+
+<ParamField body="merchant_id" type="string" required>
+  Your merchant identifier.
+</ParamField>
+
+<ParamField body="location_id" type="string">
+  The location/store identifier.
+</ParamField>
+
+<ParamField body="reference" type="string">
+  Your internal order reference.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Order description visible to the customer.
+</ParamField>
+
+<ParamField body="callback_url" type="string">
+  URL to redirect the customer after payment.
+</ParamField>
+
+<ParamField body="webhook_url" type="string">
+  URL to receive order status webhooks.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.relm.co/v1/pos/orders \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 25.50,
+    "currency": "GBP",
+    "merchant_id": "merch_abc123",
+    "reference": "ORDER-001",
+    "description": "Coffee and pastry",
+    "callback_url": "https://myshop.com/payment/complete",
+    "webhook_url": "https://myshop.com/webhooks/relm"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "id": "ord_abc123",
+  "amount": 25.50,
+  "currency": "GBP",
+  "status": "PENDING",
+  "checkout_url": "https://pay.relm.co/ord_abc123",
+  "reference": "ORDER-001",
+  "created_at": "2024-01-25T12:00:00Z",
+  "expires_at": "2024-01-25T12:30:00Z"
+}
+```
+</ResponseExample>
+
+## Order statuses
+
+| Status | Description |
+|---|---|
+| `PENDING` | Order created, awaiting payment |
+| `PROCESSING` | Payment is being processed |
+| `COMPLETED` | Payment received successfully |
+| `EXPIRED` | Order expired before payment |
+| `CANCELLED` | Order was cancelled |
+| `FAILED` | Payment attempt failed |
+
+## Payment flow
+
+<Steps>
+  <Step title="Create order">
+    Your backend creates an order via the API and receives a `checkout_url`.
+  </Step>
+  <Step title="Customer pays">
+    Redirect the customer to the `checkout_url` or display a QR code.
+  </Step>
+  <Step title="Receive confirmation">
+    The order status updates to `COMPLETED` and a webhook is sent to your endpoint.
+  </Step>
+  <Step title="Fulfill the order">
+    Your system processes the order upon receiving the webhook confirmation.
+  </Step>
+</Steps>

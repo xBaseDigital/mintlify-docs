@@ -1,0 +1,79 @@
+---
+title: "Sandbox testing"
+sidebarTitle: "Sandbox"
+description: "Test and confirm orders in the sandbox environment"
+---
+
+## Overview
+
+The sandbox environment allows you to test your POS integration without processing real payments. All sandbox orders use test data and no actual money is transferred.
+
+## Sandbox base URL
+
+```
+https://sandbox.api.relm.co/v1
+```
+
+## Creating test orders
+
+Create orders in sandbox exactly as you would in production:
+
+```bash
+curl -X POST https://sandbox.api.relm.co/v1/pos/orders \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10.00,
+    "currency": "GBP",
+    "merchant_id": "merch_test_123",
+    "reference": "TEST-001",
+    "webhook_url": "https://myshop.com/webhooks/relm"
+  }'
+```
+
+## Confirming test orders
+
+In sandbox mode, you can manually confirm orders to simulate successful payments:
+
+```
+POST /pos/orders/{order_id}/confirm
+```
+
+```bash
+curl -X POST https://sandbox.api.relm.co/v1/pos/orders/ord_test_123/confirm \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}"
+```
+
+This triggers the same webhook events as a real payment, allowing you to test your full integration flow.
+
+## Test scenarios
+
+| Scenario | How to test |
+|---|---|
+| Successful payment | Create an order, then confirm it |
+| Expired order | Create an order and wait for it to expire (30 minutes) |
+| Webhook delivery | Set your `webhook_url` and confirm an order to receive events |
+| Failed payment | Use amount `0.01` to simulate a failed payment |
+
+## Differences from production
+
+| Feature | Sandbox | Production |
+|---|---|---|
+| Base URL | `sandbox.api.relm.co/v1` | `api.relm.co/v1` |
+| Real payments | No | Yes |
+| Manual order confirmation | Yes | No |
+| Webhook delivery | Yes | Yes |
+| API key authentication | Same process | Same process |
+
+<Info>
+  Your sandbox and production API keys are separate. Make sure you are using the correct credentials for each environment.
+</Info>
+
+## Going live
+
+When your sandbox integration is working correctly:
+
+1. Switch the base URL to `https://api.relm.co/v1`
+2. Use your production API credentials
+3. Remove any manual order confirmation logic
+4. Update webhook URLs to your production endpoints

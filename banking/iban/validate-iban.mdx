@@ -1,0 +1,36 @@
+---
+title: "Validate IBAN"
+api: "POST /accounts/validate-iban"
+description: "Check an IBAN for validity"
+---
+
+Validates a given IBAN and returns details about the associated bank. Use this before creating beneficiaries to ensure the IBAN is correct.
+
+<ParamField body="iban" type="string" required>
+  The IBAN to validate.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.relm.co/v1/accounts/validate-iban \
+  -H "Authorization: Signature {keyId}:{signature}:{timestamp}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "iban": "GB29NWBK60161331926819"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "valid": true,
+  "iban": "GB29NWBK60161331926819",
+  "bank_name": "NatWest",
+  "bic": "NWBKGB2L",
+  "country": "GB",
+  "account_number": "31926819",
+  "sort_code": "601613"
+}
+```
+</ResponseExample>
